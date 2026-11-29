@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'views/calendar_view.dart';
-import 'views/dashboard_view.dart';
 import 'views/kanban_board_view.dart';
 import 'views/task_list_view.dart';
 import '../../core/theme/linear_theme.dart';
@@ -9,7 +8,6 @@ enum TaskSubView {
   list,
   kanban,
   calendar,
-  dashboard,
 }
 
 class TaskMainPage extends StatefulWidget {
@@ -44,7 +42,6 @@ class _TaskMainPageState extends State<TaskMainPage> {
                   _buildTab(TaskSubView.list, 'Danh sách', Icons.format_list_bulleted_rounded),
                   _buildTab(TaskSubView.kanban, 'Bảng Kanban', Icons.view_kanban_outlined),
                   _buildTab(TaskSubView.calendar, 'Lịch', Icons.calendar_today_outlined),
-                  _buildTab(TaskSubView.dashboard, 'Thống kê', Icons.insights_rounded),
                 ],
               ),
             ),
@@ -109,8 +106,6 @@ class _TaskMainPageState extends State<TaskMainPage> {
         return const KanbanBoardView();
       case TaskSubView.calendar:
         return const CalendarView();
-      case TaskSubView.dashboard:
-        return const DashboardView();
     }
   }
 }

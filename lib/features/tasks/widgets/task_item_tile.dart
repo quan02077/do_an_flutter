@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/task_model.dart';
+import '../../projects/state/project_provider.dart';
 import '../../../core/theme/linear_theme.dart';
 
 class TaskItemTile extends StatelessWidget {
@@ -21,6 +22,9 @@ class TaskItemTile extends StatelessWidget {
     final isOverdue = task.dueDate != null &&
         task.dueDate!.isBefore(DateTime.now().subtract(const Duration(days: 1))) &&
         !isDone;
+    final projectName = task.project.isNotEmpty
+        ? task.project
+        : ProjectProvider().getProjectName(task.projectId);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 3.5),
@@ -84,6 +88,28 @@ class TaskItemTile extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(right: 6),
                               child: LinearTheme.buildPriorityIcon(task.priority, size: 12),
+                            ),
+                          // Tên dự án nhỏ gọn (nếu task thuộc dự án)
+                          if (projectName.isNotEmpty)
+                            Flexible(
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 6),
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                decoration: BoxDecoration(
+                                  color: LinearTheme.surfaceRaised,
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  projectName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: LinearTheme.textSecondary,
+                                    fontSize: 9.5,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
                             ),
                           // Labels nhỏ gọn (tối đa 2 nhãn)
                           if (task.labels.isNotEmpty)

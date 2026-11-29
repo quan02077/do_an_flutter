@@ -62,6 +62,8 @@ class _RegisterPageState extends State<RegisterPage> {
       String message = e.message;
       if (message.contains('already registered') || message.contains('User already registered')) {
         message = 'Email này đã được đăng ký tài khoản';
+      } else if (message.toLowerCase().contains('rate limit')) {
+        message = 'Hệ thống tạm giới hạn gửi email xác nhận, vui lòng thử lại sau';
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

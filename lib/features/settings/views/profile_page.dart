@@ -8,6 +8,23 @@ import '../../auth/views/login_page.dart';
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
+  Future<void> _showEditNameDialog(BuildContext context, String currentName) async {
+    final savedName = await showDialog<String>(
+      context: context,
+      builder: (_) => _EditNameDialog(initialName: currentName),
+    );
+
+    if (savedName != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã đổi tên hiển thị thành "$savedName"'),
+          backgroundColor: LinearTheme.accent,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   void _confirmSignOut(BuildContext context) {
     showDialog(
       context: context,
@@ -150,6 +167,13 @@ class ProfilePage extends StatelessWidget {
                 ),
               ),
               ListTile(
+                leading: const Icon(Icons.badge_outlined, color: Colors.white70),
+                title: const Text('Đổi tên hiển thị', style: TextStyle(color: Colors.white, fontSize: 14)),
+                subtitle: Text(displayName, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                trailing: const Icon(Icons.edit_outlined, color: Colors.white70, size: 18),
+                onTap: () => _showEditNameDialog(context, displayName),
+              ),
+              ListTile(
                 leading: const Icon(Icons.lock_reset_outlined, color: Colors.white70),
                 title: const Text('Đặt lại mật khẩu', style: TextStyle(color: Colors.white, fontSize: 14)),
                 trailing: const Icon(Icons.chevron_right, color: Colors.white),
@@ -177,6 +201,98 @@ class ProfilePage extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _EditNameDialog extends StatefulWidget {
+  final String initialName;
+
+  const _EditNameDialog({required this.initialName});
+
+  @override
+  State<_EditNameDialog> createState() => _EditNameDialogState();
+}
+
+class _EditNameDialogState extends State<_EditNameDialog> {
+  late final TextEditingController _controller;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final name = _controller.text.trim();
+    if (name.isEmpty) return;
+
+    setState(() => _isSaving = true);
+    try {
+      await AuthProvider().updateDisplayName(name);
+      if (mounted) {
+        Navigator.pop(context, name);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Lỗi cập nhật tên: $e'),
+            backgroundColor: LinearTheme.priorityUrgent,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: const Color(0xFF1E2025),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      title: const Text(
+        'Đổi tên hiển thị',
+        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+      ),
+      content: TextField(
+        controller: _controller,
+        style: const TextStyle(color: Colors.white, fontSize: 14),
+        decoration: InputDecoration(
+          labelText: 'Tên mới',
+          labelStyle: const TextStyle(color: LinearTheme.textSecondary, fontSize: 13),
+          filled: true,
+          fillColor: LinearTheme.surface,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          child: const Text('Huỷ', style: TextStyle(color: LinearTheme.textMuted)),
+        ),
+        ElevatedButton(
+          onPressed: _isSaving ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: LinearTheme.accent,
+            foregroundColor: Colors.white,
+          ),
+          child: _isSaving
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              : const Text('Lưu'),
+        ),
+      ],
     );
   }
 }

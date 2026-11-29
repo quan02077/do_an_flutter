@@ -37,8 +37,6 @@ class NotifyModel {
     );
   }
 
-  factory NotifyModel.fromMap(Map<String, dynamic> m) => NotifyModel.fromJson(m);
-
   factory NotifyModel.fromJson(Map<String, dynamic> json) {
     DateTime notifyCreatedAt = DateTime.now();
     if (json['created_at'] != null) {
@@ -60,8 +58,6 @@ class NotifyModel {
       createdAt: notifyCreatedAt,
     );
   }
-
-  Map<String, dynamic> toMap() => toJson();
 
   Map<String, dynamic> toJson() {
     return {

@@ -59,20 +59,4 @@ class TaskService {
       rethrow;
     }
   }
-
-  /// Lọc danh sách công việc theo Dự án (dùng cho module Projects)
-  Future<List<TaskModel>> getTasksByProject(String projectId) async {
-    try {
-      final response = await _supabase
-          .from('tasks')
-          .select()
-          .eq('project_id', projectId)
-          .order('created_at', ascending: false);
-
-      return (response as List).map((json) => TaskModel.fromJson(json)).toList();
-    } catch (e) {
-      debugPrint('Lỗi Backend khi lọc task theo dự án: $e');
-      return [];
-    }
-  }
 }

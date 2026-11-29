@@ -23,7 +23,6 @@ class ProjectProvider extends ChangeNotifier {
   final List<ProjectModel> _allProjects = [];
   final List<ProjectMemberModel> _allMembers = [];
   String _searchQuery = '';
-  String? _selectedProjectId;
 
   /// Chỉ lấy các dự án mà tài khoản hiện tại tạo hoặc là thành viên (qua bảng project_members)
   List<ProjectModel> get projects {
@@ -40,15 +39,16 @@ class ProjectProvider extends ChangeNotifier {
   }
 
   String get searchQuery => _searchQuery;
-  String? get selectedProjectId => _selectedProjectId;
+
+  /// Tìm tên dự án theo ID (dùng cho thẻ Task khi stream chỉ trả về project_id)
+  String getProjectName(String? projectId) {
+    if (projectId == null || projectId.isEmpty) return '';
+    final found = _allProjects.where((p) => p.id == projectId).firstOrNull;
+    return found?.name ?? '';
+  }
 
   void setSearchQuery(String query) {
     _searchQuery = query;
-    notifyListeners();
-  }
-
-  void selectedProject(String? projectId) {
-    _selectedProjectId = projectId;
     notifyListeners();
   }
 
@@ -61,11 +61,6 @@ class ProjectProvider extends ChangeNotifier {
       final matchDesc = (project.description ?? '').toLowerCase().contains(query);
       return matchName || matchDesc;
     }).toList();
-  }
-
-  /// Lấy danh sách bản ghi thành viên của 1 dự án cụ thể
-  List<ProjectMemberModel> getMembersForProject(String projectId) {
-    return _allMembers.where((m) => m.projectId == projectId).toList();
   }
 
   /// Lấy danh sách UserModel thực tế tham gia vào dự án này

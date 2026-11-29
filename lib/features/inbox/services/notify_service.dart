@@ -28,19 +28,6 @@ class NotifyService {
     }
   }
 
-  /// Đánh dấu tất cả thông báo là đã đọc
-  Future<void> markAllAsRead() async {
-    try {
-      await _supabase
-          .from('notifications')
-          .update({'is_read': true})
-          .eq('is_read', false);
-    } catch (e) {
-      debugPrint('Lỗi đánh dấu tất cả đã đọc: $e');
-      rethrow;
-    }
-  }
-
   /// Xoá thông báo theo ID
   Future<void> deleteNotification(String notificationId) async {
     try {

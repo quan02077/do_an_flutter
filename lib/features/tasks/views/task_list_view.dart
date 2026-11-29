@@ -45,8 +45,10 @@ class _TaskListViewState extends State<TaskListView> {
               child: tasks.isEmpty
                   ? LinearEmptyState(
                       title: 'Chưa có công việc nào',
-                      subtitle: provider.searchQuery.isNotEmpty
-                          ? 'Không tìm thấy kết quả phù hợp với từ khóa'
+                      subtitle: (provider.searchQuery.isNotEmpty ||
+                              provider.selectedPriorityFilter != null ||
+                              provider.selectedStatusFilter != null)
+                          ? 'Không tìm thấy công việc phù hợp với bộ lọc'
                           : 'Bấm dấu + ở góc dưới để tạo công việc đầu tiên',
                     )
                   : ListView.builder(
@@ -61,51 +63,115 @@ class _TaskListViewState extends State<TaskListView> {
     );
   }
 
-  /// 1. Ô tìm kiếm công việc
+  /// 1. Ô tìm kiếm + Nút lọc theo Độ ưu tiên
   Widget _buildSearchBar(TaskProvider provider) {
+    final activePriority = provider.selectedPriorityFilter;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: SizedBox(
-        height: 34,
-        child: TextField(
-          controller: _searchController,
-          style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: InputDecoration(
-            hintText: 'Tìm kiếm công việc...',
-            hintStyle: const TextStyle(color: LinearTheme.textMuted, fontSize: 12.5),
-            prefixIcon: const Icon(Icons.search, color: LinearTheme.textSecondary, size: 16),
-            suffixIcon: _searchController.text.isNotEmpty
-                ? IconButton(
-                    padding: EdgeInsets.zero,
-                    icon: const Icon(Icons.clear, color: LinearTheme.textSecondary, size: 15),
-                    onPressed: () {
-                      _searchController.clear();
-                      provider.setSearchQuery('');
-                      setState(() {});
-                    },
-                  )
-                : null,
-            filled: true,
-            fillColor: LinearTheme.surface,
-            contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: LinearTheme.surfaceBorder, width: 0.8),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: LinearTheme.surfaceBorder, width: 0.8),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: LinearTheme.accent, width: 1),
+      child: Row(
+        children: [
+          Expanded(
+            child: SizedBox(
+              height: 34,
+              child: TextField(
+                controller: _searchController,
+                style: const TextStyle(color: Colors.white, fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'Tìm kiếm công việc...',
+                  hintStyle: const TextStyle(color: LinearTheme.textMuted, fontSize: 12.5),
+                  prefixIcon: const Icon(Icons.search, color: LinearTheme.textSecondary, size: 16),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          padding: EdgeInsets.zero,
+                          icon: const Icon(Icons.clear, color: LinearTheme.textSecondary, size: 15),
+                          onPressed: () {
+                            _searchController.clear();
+                            provider.setSearchQuery('');
+                            setState(() {});
+                          },
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: LinearTheme.surface,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: LinearTheme.surfaceBorder, width: 0.8),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: LinearTheme.surfaceBorder, width: 0.8),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: LinearTheme.accent, width: 1),
+                  ),
+                ),
+                onChanged: (val) {
+                  setState(() {});
+                  provider.setSearchQuery(val);
+                },
+              ),
             ),
           ),
-          onChanged: (val) {
-            setState(() {});
-            provider.setSearchQuery(val);
-          },
-        ),
+          const SizedBox(width: 8),
+
+          // Nút lọc nhanh theo Độ ưu tiên
+          PopupMenuButton<String>(
+            color: const Color(0xFF1E2025),
+            tooltip: 'Lọc theo mức ưu tiên',
+            onSelected: (value) {
+              if (value == 'all') {
+                provider.setPriorityFilter(null);
+              } else {
+                provider.setPriorityFilter(TaskPriority.values.byName(value));
+              }
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'all',
+                child: Text('Tất cả mức ưu tiên', style: TextStyle(color: Colors.white, fontSize: 13)),
+              ),
+              ...TaskPriority.values.map((p) {
+                return PopupMenuItem(
+                  value: p.name,
+                  child: Row(
+                    children: [
+                      LinearTheme.buildPriorityIcon(p, size: 15),
+                      const SizedBox(width: 8),
+                      Text(
+                        LinearTheme.getPriorityLabel(p),
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: activePriority != null ? LinearTheme.surfaceHighlight : LinearTheme.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: activePriority != null ? LinearTheme.accent : LinearTheme.surfaceBorder,
+                  width: 0.8,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (activePriority != null)
+                    LinearTheme.buildPriorityIcon(activePriority, size: 14)
+                  else
+                    const Icon(Icons.filter_list_rounded, color: LinearTheme.textSecondary, size: 16),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -15,7 +15,6 @@ class NotifyProvider extends ChangeNotifier {
   }
 
   final List<NotifyModel> _allNotifications = [];
-  String _searchQuery = '';
 
   /// Chỉ lấy các thông báo dành riêng cho user đang đăng nhập (hoặc thông báo chung userId == null)
   List<NotifyModel> get notifications {
@@ -28,33 +27,14 @@ class NotifyProvider extends ChangeNotifier {
     return List.unmodifiable(visible);
   }
 
-  String get searchQuery => _searchQuery;
-
-  int get notifyCount => notifications.length;
   int get unreadCount => notifications.where((n) => !n.isRead).length;
 
   bool _isNotificationEnabled = true;
   bool get isNotificationEnabled => _isNotificationEnabled;
 
-  void setSearchQuery(String query) {
-    _searchQuery = query;
-    notifyListeners();
-  }
-
   void setNotificationEnabled(bool value) {
     _isNotificationEnabled = value;
     notifyListeners();
-  }
-
-  List<NotifyModel> get filteredNotifications {
-    final query = _searchQuery.trim().toLowerCase();
-    if (query.isEmpty) return notifications;
-
-    return notifications.where((notify) {
-      final matchTitle = notify.title.toLowerCase().contains(query);
-      final matchBody = notify.body.toLowerCase().contains(query);
-      return matchTitle || matchBody;
-    }).toList();
   }
 
   void _listenToNotificationRealTime() {

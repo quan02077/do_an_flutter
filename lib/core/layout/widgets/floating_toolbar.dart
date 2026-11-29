@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:do_an_flutter/core/theme/linear_theme.dart';
+import 'package:do_an_flutter/features/inbox/state/notify_provider.dart';
 import 'package:do_an_flutter/features/projects/widgets/project_form_sheet.dart';
 import 'package:do_an_flutter/features/tasks/views/task_detail_bottom_sheet.dart';
 
@@ -32,10 +33,17 @@ class FloatingToolbar extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _buildNavButton(
-                    index: 0,
-                    icon: Icons.inbox_outlined,
-                    hasBadge: true,
+                  ListenableBuilder(
+                    listenable: NotifyProvider(),
+                    builder: (context, _) {
+                      final notify = NotifyProvider();
+                      final showDot = notify.isNotificationEnabled && notify.unreadCount > 0;
+                      return _buildNavButton(
+                        index: 0,
+                        icon: Icons.inbox_outlined,
+                        hasBadge: showDot,
+                      );
+                    },
                   ),
                   _buildNavButton(
                     index: 1,
@@ -47,12 +55,16 @@ class FloatingToolbar extends StatelessWidget {
                   ),
                   _buildNavButton(
                     index: 3,
+                    icon: Icons.insights_rounded,
+                  ),
+                  _buildNavButton(
+                    index: 4,
                     icon: Icons.settings_outlined,
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             // Nút tròn tạo nhanh theo tab đang đứng
             GestureDetector(
               onTap: () {
@@ -88,7 +100,7 @@ class FloatingToolbar extends StatelessWidget {
       onTap: () => onTabSelected(index),
       child: Container(
         padding: const EdgeInsets.all(8),
-        margin: const EdgeInsets.symmetric(horizontal: 4),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF26282E) : Colors.transparent,
           shape: BoxShape.circle,
