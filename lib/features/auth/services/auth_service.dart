@@ -102,4 +102,21 @@ class AuthService {
       return [];
     }
   }
+
+  /// Cập nhật tên hiển thị lên cả Auth metadata và bảng public.users
+  Future<void> updateDisplayName(String userId, String newName) async {
+    final trimmed = newName.trim();
+    try {
+      await _supabase.auth.updateUser(
+        UserAttributes(data: {'full_name': trimmed}),
+      );
+      await _supabase
+          .from('users')
+          .update({'full_name': trimmed})
+          .eq('id', userId);
+    } catch (e) {
+      debugPrint('Lỗi Backend khi đổi tên hiển thị: $e');
+      rethrow;
+    }
+  }
 }

@@ -22,11 +22,10 @@ class AuthProvider extends ChangeNotifier {
 
   User? get currentUser => _currentUser;
   UserModel? get userProfile => _userProfile;
-  List<UserModel> get teamMembers => List.unmodifiable(allMembers);
   bool get isAuthenticated => _currentUser != null;
   bool get isLoading => _isLoading;
 
-  /// Danh sách thành viên đồng nhất (gồm dữ liệu từ Supabase, user hiện tại và thành viên thêm tay)
+  /// Danh sách tất cả thành viên đã đăng ký (từ Supabase bảng users + user hiện tại)
   List<UserModel> get allMembers {
     final result = <UserModel>[..._teamMembers];
     if (_currentUser != null) {
@@ -44,20 +43,7 @@ class AuthProvider extends ChangeNotifier {
         );
       }
     }
-    return result;
-  }
-
-  /// Danh sách tên các thành viên để chọn nhanh khi giao việc (Task Assignee)
-  List<String> get memberNames {
-    final names = <String>{};
-    for (final m in allMembers) {
-      final name = m.fullname.isNotEmpty ? m.fullname : m.email.split('@').first;
-      if (name.isNotEmpty) names.add(name);
-    }
-    if (names.isEmpty) {
-      names.add('Nguyen Nhat Minh Quan');
-    }
-    return names.toList();
+    return List.unmodifiable(result);
   }
 
   String get displayName {
@@ -96,33 +82,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// Tải danh sách thành viên nhóm từ bảng users trên Supabase (giữ lại thành viên thêm tay nếu có)
+  /// Tải danh sách thành viên nhóm từ bảng users trên Supabase
   Future<void> loadTeamMembers() async {
     final users = await _authService.getAllUsers();
-    final localAdded = _teamMembers.where((m) => m.id.startsWith('mem-')).toList();
-    if (users.isNotEmpty || localAdded.isNotEmpty) {
-      _teamMembers.clear();
-      _teamMembers.addAll(users);
-      for (final local in localAdded) {
-        final alreadyOnServer = _teamMembers.any(
-          (u) => u.email.toLowerCase() == local.email.toLowerCase(),
-        );
-        if (!alreadyOnServer) {
-          _teamMembers.add(local);
-        }
-      }
-      notifyListeners();
-    }
-  }
-
-  /// Thêm thành viên nhanh vào danh sách nhóm để phân công việc
-  void addTeamMember({required String fullname, required String email}) {
-    final newMember = UserModel(
-      id: 'mem-${DateTime.now().millisecondsSinceEpoch}',
-      email: email.trim(),
-      fullname: fullname.trim(),
-    );
-    _teamMembers.add(newMember);
+    _teamMembers
+      ..clear()
+      ..addAll(users);
     notifyListeners();
   }
 
@@ -162,5 +127,21 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> resetPassword(String email) async {
     await _authService.resetPassword(email);
+  }
+
+  /// Đổi tên hiển thị của tài khoản hiện tại
+  Future<void> updateDisplayName(String newName) async {
+    if (_currentUser == null) return;
+    final trimmed = newName.trim();
+    if (trimmed.isEmpty) return;
+
+    await _authService.updateDisplayName(_currentUser!.id, trimmed);
+    if (_userProfile != null) {
+      _userProfile = _userProfile!.copyWith(fullname: trimmed);
+    } else {
+      await loadUserProfile();
+    }
+    await loadTeamMembers();
+    notifyListeners();
   }
 }

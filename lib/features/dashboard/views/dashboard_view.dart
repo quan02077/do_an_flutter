@@ -1,8 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/linear_theme.dart';
-import '../models/task_model.dart';
-import '../state/task_provider.dart';
+import '../../projects/state/project_provider.dart';
+import '../../tasks/models/task_model.dart';
+import '../../tasks/state/task_provider.dart';
 
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
@@ -10,17 +11,18 @@ class DashboardView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: TaskProvider(),
+      listenable: Listenable.merge([TaskProvider(), ProjectProvider()]),
       builder: (context, _) {
-        final provider = TaskProvider();
-        final tasks = provider.tasks;
+        final taskProvider = TaskProvider();
+        final projectProvider = ProjectProvider();
+        final tasks = taskProvider.tasks;
 
-        // Số liệu thống kê theo trạng thái
+        // Số liệu thống kê theo trạng thái công việc
         final total = tasks.length;
-        final doneCount = provider.getTasksByStatus(TaskStatus.done).length;
-        final inProgressCount = provider.getTasksByStatus(TaskStatus.inProgress).length;
-        final todoCount = provider.getTasksByStatus(TaskStatus.todo).length;
-        final backlogCount = provider.getTasksByStatus(TaskStatus.backlog).length;
+        final doneCount = taskProvider.getTasksByStatus(TaskStatus.done).length;
+        final inProgressCount = taskProvider.getTasksByStatus(TaskStatus.inProgress).length;
+        final todoCount = taskProvider.getTasksByStatus(TaskStatus.todo).length;
+        final backlogCount = taskProvider.getTasksByStatus(TaskStatus.backlog).length;
 
         // Số liệu thống kê theo độ ưu tiên
         final urgentCount = tasks.where((t) => t.priority == TaskPriority.urgent).length;
@@ -48,6 +50,11 @@ class DashboardView extends StatelessWidget {
 
               // 3. Biểu đồ cột: Khối lượng theo mức độ ưu tiên (BarChart)
               _buildPriorityBarCard(urgentCount, highCount, mediumCount, lowCount),
+
+              const SizedBox(height: 20),
+
+              // 4. Tiến độ các Dự án (từ ProjectProvider)
+              _buildProjectProgressCard(projectProvider),
             ],
           ),
         );
@@ -219,6 +226,93 @@ class DashboardView extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// 4. Khung thống kê tiến độ từng Dự án
+  Widget _buildProjectProgressCard(ProjectProvider projectProvider) {
+    final projects = projectProvider.projects;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: LinearTheme.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: LinearTheme.surfaceBorder, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.folder_outlined, color: Color(0xFFEB5757), size: 18),
+              const SizedBox(width: 8),
+              const Text(
+                'Tiến độ các dự án',
+                style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+              const Spacer(),
+              Text(
+                '${projects.length} dự án',
+                style: const TextStyle(color: LinearTheme.textMuted, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (projects.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('Chưa có dự án nào', style: TextStyle(color: Colors.grey, fontSize: 13)),
+              ),
+            )
+          else
+            ...projects.map((project) {
+              final total = projectProvider.getTaskCount(project.id, project.name);
+              final done = projectProvider.getCompleteTask(project.id, project.name);
+              final progress = projectProvider.getProgress(project.id, project.name);
+              final percent = (progress * 100).toInt();
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            project.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '$done/$total việc ($percent%)',
+                          style: const TextStyle(color: LinearTheme.textSecondary, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: total == 0 ? 0.0 : progress,
+                        minHeight: 6,
+                        backgroundColor: const Color(0xFF26282E),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          percent == 100 ? const Color(0xFF10B981) : LinearTheme.accent,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
         ],
       ),
     );
