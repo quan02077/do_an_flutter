@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/linear_theme.dart';
+import '../../auth/state/auth_provider.dart';
 import '../../tasks/state/task_provider.dart';
 import '../../tasks/widgets/linear_empty_state.dart';
 import '../state/project_provider.dart';
@@ -107,6 +108,26 @@ class _ProjectsPageState extends State<ProjectsPage> {
                         itemCount: projects.length,
                         itemBuilder: (context, index) {
                           final project = projects[index];
+                          final isOwner = project.ownerId == AuthProvider().currentUser?.id;
+
+                          final card = ProjectCard(
+                            project: project,
+                            totalTasks: provider.getTaskCount(project.id, project.name),
+                            doneTasks: provider.getCompleteTask(project.id, project.name),
+                            progress: provider.getProgress(project.id, project.name),
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ProjectDetailPage(project: project),
+                                ),
+                              );
+                            },
+                          );
+
+                          // Chỉ Trưởng nhóm mới được vuốt sang trái để xoá dự án (khớp RLS Supabase)
+                          if (!isOwner) return card;
+
                           return Dismissible(
                             key: Key(project.id),
                             direction: DismissDirection.endToStart,
@@ -116,39 +137,46 @@ class _ProjectsPageState extends State<ProjectsPage> {
                               color: LinearTheme.priorityUrgent.withValues(alpha: 0.2),
                               child: const Icon(Icons.delete_outline, color: LinearTheme.priorityUrgent, size: 18),
                             ),
+                            confirmDismiss: (_) async {
+                              return await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      backgroundColor: const Color(0xFF1E2025),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                      title: const Text('Xác nhận xoá dự án', style: TextStyle(color: Colors.white, fontSize: 16)),
+                                      content: Text(
+                                        'Xoá "${project.name}" sẽ xoá toàn bộ công việc và bình luận bên trong. Bạn chắc chắn chứ?',
+                                        style: const TextStyle(color: LinearTheme.textSecondary, fontSize: 13),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(ctx, false),
+                                          child: const Text('Huỷ', style: TextStyle(color: LinearTheme.textMuted)),
+                                        ),
+                                        ElevatedButton(
+                                          onPressed: () => Navigator.pop(ctx, true),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: LinearTheme.priorityUrgent,
+                                            foregroundColor: Colors.white,
+                                          ),
+                                          child: const Text('Xoá'),
+                                        ),
+                                      ],
+                                    ),
+                                  ) ??
+                                  false;
+                            },
                             onDismissed: (_) {
-                              final deleted = project;
                               provider.deleteProject(project.id);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Đã xoá dự án "${deleted.name}"'),
+                                  content: Text('Đã xoá dự án "${project.name}"'),
                                   backgroundColor: const Color(0xFF1E2025),
                                   behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 4),
-                                  action: SnackBarAction(
-                                    label: 'Hoàn tác',
-                                    textColor: LinearTheme.accentLight,
-                                    onPressed: () {
-                                      provider.addProject(deleted);
-                                    },
-                                  ),
                                 ),
                               );
                             },
-                            child: ProjectCard(
-                              project: project,
-                              totalTasks: provider.getTaskCount(project.id, project.name),
-                              doneTasks: provider.getCompleteTask(project.id, project.name),
-                              progress: provider.getProgress(project.id, project.name),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ProjectDetailPage(project: project),
-                                  ),
-                                );
-                              },
-                            ),
+                            child: card,
                           );
                         },
                       ),

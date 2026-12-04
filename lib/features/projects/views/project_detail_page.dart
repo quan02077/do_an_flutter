@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/linear_theme.dart';
+import '../../auth/state/auth_provider.dart';
 import '../../tasks/models/task_model.dart';
 import '../../tasks/state/task_provider.dart';
 import '../../tasks/views/task_detail_bottom_sheet.dart';
@@ -88,6 +89,7 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
             final totalTasks = projectProvider.getTaskCount(currentProject.id, currentProject.name);
             final doneTasks = projectProvider.getCompleteTask(currentProject.id, currentProject.name);
             final progress = projectProvider.getProgress(currentProject.id, currentProject.name);
+            final isOwner = currentProject.ownerId == AuthProvider().currentUser?.id;
 
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,12 +128,12 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                               padding: EdgeInsets.zero,
                               constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
                               icon: Icon(
-                                _selectedTab == 2 ? Icons.add : Icons.edit_outlined,
+                                (_selectedTab == 2 || !isOwner) ? Icons.add : Icons.edit_outlined,
                                 color: Colors.white,
                                 size: 19,
                               ),
                               onPressed: () {
-                                if (_selectedTab == 2) {
+                                if (_selectedTab == 2 || !isOwner) {
                                   TaskDetailBottomSheet.show(
                                     context,
                                     initialProjectId: currentProject.id,
@@ -166,23 +168,25 @@ class _ProjectDetailPageState extends State<ProjectDetailPage> {
                                   _confirmDelete(currentProject);
                                 }
                               },
-                              itemBuilder: (ctx) => const [
-                                PopupMenuItem(
+                              itemBuilder: (ctx) => [
+                                const PopupMenuItem(
                                   value: 'add_task',
                                   child: Text('Thêm công việc mới', style: TextStyle(color: Colors.white, fontSize: 13)),
                                 ),
-                                PopupMenuItem(
+                                const PopupMenuItem(
                                   value: 'members',
                                   child: Text('Quản lý thành viên', style: TextStyle(color: Colors.white, fontSize: 13)),
                                 ),
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text('Chỉnh sửa dự án', style: TextStyle(color: Colors.white, fontSize: 13)),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('Xoá dự án', style: TextStyle(color: LinearTheme.priorityUrgent, fontSize: 13)),
-                                ),
+                                if (isOwner) ...const [
+                                  PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text('Chỉnh sửa dự án', style: TextStyle(color: Colors.white, fontSize: 13)),
+                                  ),
+                                  PopupMenuItem(
+                                    value: 'delete',
+                                    child: Text('Xoá dự án', style: TextStyle(color: LinearTheme.priorityUrgent, fontSize: 13)),
+                                  ),
+                                ],
                               ],
                             ),
                           ],
