@@ -3,6 +3,8 @@ import 'core/services/supabase_service.dart';
 import 'core/theme/linear_theme.dart';
 import 'core/theme/app_theme.dart';
 import 'core/layout/main_layout.dart';
+import 'features/auth/state/auth_provider.dart';
+import 'features/auth/views/login_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +30,14 @@ class LinearApp extends StatelessWidget {
           surface: LinearTheme.surface,
         ),
       ),
-      home: const MainLayout(),
+      home: ListenableBuilder(
+        listenable: AuthProvider(),
+        builder: (context, _) {
+          return AuthProvider().isAuthenticated
+              ? const MainLayout()
+              : const LoginPage();
+        },
+      ),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../auth/models/user_model.dart';
 import '../../auth/state/auth_provider.dart';
@@ -12,12 +13,31 @@ class ProjectProvider extends ChangeNotifier {
   factory ProjectProvider() => _instance;
 
   final ProjectService _projectService = ProjectService();
+  StreamSubscription<List<ProjectModel>>? _projectsSub;
+  StreamSubscription<List<ProjectMemberModel>>? _membersSub;
+  String? _lastUserId;
 
   ProjectProvider._internal() {
-    _listenToProjectsRealtime();
-    _listenToMembersRealtime();
-    // Khi đổi tài khoản đăng nhập thì tự động lọc lại danh sách dự án
-    AuthProvider().addListener(notifyListeners);
+    _syncWithAuth();
+    // Khi đổi tài khoản đăng nhập thì tự động kết nối lại Stream với token mới
+    AuthProvider().addListener(_syncWithAuth);
+  }
+
+  void _syncWithAuth() {
+    final userId = AuthProvider().currentUser?.id;
+    if (userId == _lastUserId) return;
+    _lastUserId = userId;
+
+    _projectsSub?.cancel();
+    _membersSub?.cancel();
+    _allProjects.clear();
+    _allMembers.clear();
+
+    if (userId != null) {
+      _listenToProjectsRealtime();
+      _listenToMembersRealtime();
+    }
+    notifyListeners();
   }
 
   final List<ProjectModel> _allProjects = [];
@@ -107,7 +127,8 @@ class ProjectProvider extends ChangeNotifier {
   }
 
   void _listenToProjectsRealtime() {
-    _projectService.getProjectsStream().listen(
+    _projectsSub?.cancel();
+    _projectsSub = _projectService.getProjectsStream().listen(
       (projectList) {
         _allProjects.clear();
         _allProjects.addAll(projectList);
@@ -120,8 +141,14 @@ class ProjectProvider extends ChangeNotifier {
   }
 
   void _listenToMembersRealtime() {
-    _projectService.getProjectMembersStream().listen(
+    _membersSub?.cancel();
+    _membersSub = _projectService.getProjectMembersStream().listen(
       (memberList) {
+        final myId = AuthProvider().currentUser?.id;
+        final existingProjectIds = _allProjects.map((p) => p.id).toSet();
+        final hasNewInvitedProject = myId != null &&
+            memberList.any((m) => m.userId == myId && !existingProjectIds.contains(m.projectId));
+
         _allMembers.clear();
         _allMembers.addAll(memberList);
 
@@ -129,6 +156,11 @@ class ProjectProvider extends ChangeNotifier {
         final knownIds = AuthProvider().allMembers.map((u) => u.id).toSet();
         if (memberList.any((m) => !knownIds.contains(m.userId))) {
           AuthProvider().loadTeamMembers();
+        }
+
+        // Nếu vừa được mời vào 1 dự án mới (khi bật RLS) -> tải lại stream projects
+        if (hasNewInvitedProject) {
+          _listenToProjectsRealtime();
         }
 
         notifyListeners();

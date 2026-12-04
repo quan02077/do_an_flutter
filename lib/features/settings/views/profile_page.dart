@@ -45,7 +45,7 @@ class ProfilePage extends StatelessWidget {
             onPressed: () async {
               Navigator.pop(ctx);
               await AuthProvider().signOut();
-              if (context.mounted) {
+              if (context.mounted && Navigator.canPop(context)) {
                 Navigator.pop(context);
               }
             },

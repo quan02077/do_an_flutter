@@ -56,7 +56,9 @@ class _RegisterPageState extends State<RegisterPage> {
           backgroundColor: Colors.green,
         ),
       );
-      Navigator.pop(context);
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
     } on AuthException catch (e) {
       if (!mounted) return;
       String message = e.message;
