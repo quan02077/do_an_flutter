@@ -98,10 +98,11 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Widget oNhap(String ten, TextEditingController controller,
-      {bool matKhau = false}) {
+      {Key? fieldKey, bool matKhau = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextField(
+        key: fieldKey,
         controller: controller,
         obscureText: matKhau,
         style: const TextStyle(color: Colors.white),
@@ -151,11 +152,12 @@ class _RegisterPageState extends State<RegisterPage> {
 
             const SizedBox(height: 35),
 
-            oNhap('Họ và tên', nameController),
-            oNhap('Email', emailController),
-            oNhap('Mật khẩu', passwordController, matKhau: true),
+            oNhap('Họ và tên', nameController, fieldKey: const Key('regName')),
+            oNhap('Email', emailController, fieldKey: const Key('regEmail')),
+            oNhap('Mật khẩu', passwordController,
+                fieldKey: const Key('regPassword'), matKhau: true),
             oNhap('Xác nhận mật khẩu', confirmController,
-                matKhau: true),
+                fieldKey: const Key('regConfirm'), matKhau: true),
 
             const SizedBox(height: 15),
 
@@ -163,6 +165,7 @@ class _RegisterPageState extends State<RegisterPage> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton(
+                key: const Key('regButton'),
                 onPressed: _isLoading ? null : dangKy,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.white,
