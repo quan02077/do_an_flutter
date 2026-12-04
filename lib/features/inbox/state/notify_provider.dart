@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../auth/state/auth_provider.dart';
 import '../models/notify_model.dart';
@@ -8,10 +9,26 @@ class NotifyProvider extends ChangeNotifier {
   factory NotifyProvider() => _instance;
 
   final NotifyService _notifyService = NotifyService();
+  StreamSubscription<List<NotifyModel>>? _notifySub;
+  String? _lastUserId;
 
   NotifyProvider._internal() {
-    _listenToNotificationRealTime();
-    AuthProvider().addListener(notifyListeners);
+    _syncWithAuth();
+    AuthProvider().addListener(_syncWithAuth);
+  }
+
+  void _syncWithAuth() {
+    final userId = AuthProvider().currentUser?.id;
+    if (userId == _lastUserId) return;
+    _lastUserId = userId;
+
+    _notifySub?.cancel();
+    _allNotifications.clear();
+
+    if (userId != null) {
+      _listenToNotificationRealTime();
+    }
+    notifyListeners();
   }
 
   final List<NotifyModel> _allNotifications = [];
@@ -38,7 +55,8 @@ class NotifyProvider extends ChangeNotifier {
   }
 
   void _listenToNotificationRealTime() {
-    _notifyService.getNotificationsStream().listen(
+    _notifySub?.cancel();
+    _notifySub = _notifyService.getNotificationsStream().listen(
       (notificationList) {
         _allNotifications.clear();
         _allNotifications.addAll(notificationList);

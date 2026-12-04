@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../auth/state/auth_provider.dart';
 import '../../projects/state/project_provider.dart';
@@ -9,12 +10,42 @@ class TaskProvider extends ChangeNotifier {
   factory TaskProvider() => _instance;
 
   final TaskService _taskService = TaskService();
+  StreamSubscription<List<TaskModel>>? _tasksSub;
+  String? _lastUserId;
+  Set<String> _lastProjectIds = {};
 
   TaskProvider._internal() {
-    _listenToTasksRealtime();
-    // Khi đổi tài khoản hoặc danh sách dự án tham gia thay đổi -> tự động lọc lại công việc
-    AuthProvider().addListener(notifyListeners);
-    ProjectProvider().addListener(notifyListeners);
+    _syncStreams();
+    // Khi đổi tài khoản hoặc danh sách dự án tham gia thay đổi -> kết nối lại / lọc lại công việc
+    AuthProvider().addListener(_syncStreams);
+    ProjectProvider().addListener(_onProjectsChanged);
+  }
+
+  void _syncStreams() {
+    final userId = AuthProvider().currentUser?.id;
+    if (userId == _lastUserId) return;
+    _lastUserId = userId;
+
+    _tasksSub?.cancel();
+    _allTasks.clear();
+    _lastProjectIds = ProjectProvider().projects.map((p) => p.id).toSet();
+
+    if (userId != null) {
+      _listenToTasksRealtime();
+    }
+    notifyListeners();
+  }
+
+  void _onProjectsChanged() {
+    final currentProjectIds = ProjectProvider().projects.map((p) => p.id).toSet();
+    final hasAddedProject = currentProjectIds.difference(_lastProjectIds).isNotEmpty;
+    _lastProjectIds = currentProjectIds;
+
+    if (hasAddedProject && AuthProvider().currentUser != null) {
+      _listenToTasksRealtime();
+    } else {
+      notifyListeners();
+    }
   }
 
   final List<TaskModel> _allTasks = [];
@@ -94,7 +125,8 @@ class TaskProvider extends ChangeNotifier {
   }
 
   void _listenToTasksRealtime() {
-    _taskService.getTasksStream().listen(
+    _tasksSub?.cancel();
+    _tasksSub = _taskService.getTasksStream().listen(
       (taskList) {
         _allTasks.clear();
         _allTasks.addAll(taskList);

@@ -43,7 +43,9 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: Colors.green,
         ),
       );
-      Navigator.pop(context);
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      }
     } on AuthException catch (e) {
       if (!mounted) return;
       String message = e.message;
