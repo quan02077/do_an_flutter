@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:do_an_flutter/core/theme/linear_theme.dart';
 import 'package:do_an_flutter/features/auth/views/register_page.dart';
 import 'package:do_an_flutter/features/auth/views/forgot_password_page.dart';
 import '../state/auth_provider.dart';
@@ -85,9 +86,10 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: LinearTheme.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: LinearTheme.background,
+        elevation: 0,
         foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -95,7 +97,7 @@ class _LoginPageState extends State<LoginPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 50),
+            const SizedBox(height: 36),
 
             const Text(
               'Chào mừng trở lại',
@@ -106,14 +108,14 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
 
             const Text(
               'Đăng nhập vào tài khoản của bạn',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: LinearTheme.textSecondary),
             ),
 
-            const SizedBox(height: 35),
+            const SizedBox(height: 32),
 
             TextField(
               controller: emailController,
@@ -121,12 +123,17 @@ class _LoginPageState extends State<LoginPage> {
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
                 hintText: 'Email',
-                hintStyle: const TextStyle(color: Colors.grey),
-                prefixIcon: const Icon(Icons.email_outlined),
+                hintStyle: const TextStyle(color: LinearTheme.textMuted),
+                prefixIcon: const Icon(Icons.email_outlined, color: LinearTheme.textSecondary),
                 filled: true,
-                fillColor: const Color(0xFF222222),
+                fillColor: LinearTheme.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: LinearTheme.surfaceBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: LinearTheme.surfaceBorder),
                 ),
               ),
             ),
@@ -139,8 +146,8 @@ class _LoginPageState extends State<LoginPage> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Mật khẩu',
-                hintStyle: const TextStyle(color: Colors.grey),
-                prefixIcon: const Icon(Icons.lock_outline),
+                hintStyle: const TextStyle(color: LinearTheme.textMuted),
+                prefixIcon: const Icon(Icons.lock_outline, color: LinearTheme.textSecondary),
                 suffixIcon: IconButton(
                   onPressed: () {
                     setState(() {
@@ -148,15 +155,19 @@ class _LoginPageState extends State<LoginPage> {
                     });
                   },
                   icon: Icon(
-                    hienMatKhau
-                        ? Icons.visibility
-                        : Icons.visibility_off,
+                    hienMatKhau ? Icons.visibility : Icons.visibility_off,
+                    color: LinearTheme.textSecondary,
                   ),
                 ),
                 filled: true,
-                fillColor: const Color(0xFF222222),
+                fillColor: LinearTheme.surface,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: LinearTheme.surfaceBorder),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: LinearTheme.surfaceBorder),
                 ),
               ),
             ),
@@ -168,14 +179,13 @@ class _LoginPageState extends State<LoginPage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                      const ForgotPasswordPage(),
+                      builder: (context) => const ForgotPasswordPage(),
                     ),
                   );
                 },
                 child: const Text(
                   'Quên mật khẩu?',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: LinearTheme.textSecondary),
                 ),
               ),
             ),
@@ -188,9 +198,12 @@ class _LoginPageState extends State<LoginPage> {
               child: ElevatedButton(
                 onPressed: _isLoading ? null : dangNhap,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.black,
-                  disabledBackgroundColor: Colors.white54,
+                  backgroundColor: LinearTheme.accent,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: LinearTheme.accent.withValues(alpha: 0.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
@@ -198,38 +211,37 @@ class _LoginPageState extends State<LoginPage> {
                         height: 22,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.black,
+                          color: Colors.white,
                         ),
                       )
                     : const Text(
                         'Đăng nhập',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                       ),
               ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 24),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text(
-                  "Chưa có tài khoản?",
-                  style: TextStyle(color: Colors.grey),
+                  'Chưa có tài khoản?',
+                  style: TextStyle(color: LinearTheme.textSecondary),
                 ),
                 TextButton(
                   onPressed: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) =>
-                        const RegisterPage(),
+                        builder: (context) => const RegisterPage(),
                       ),
                     );
                   },
                   child: const Text(
                     'Đăng ký ngay',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(color: LinearTheme.accentLight, fontWeight: FontWeight.w600),
                   ),
                 ),
               ],

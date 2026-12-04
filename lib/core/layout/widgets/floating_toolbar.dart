@@ -26,7 +26,7 @@ class FloatingToolbar extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF16171B),
+                color: LinearTheme.surfaceRaised,
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: LinearTheme.surfaceBorder, width: 0.8),
               ),
