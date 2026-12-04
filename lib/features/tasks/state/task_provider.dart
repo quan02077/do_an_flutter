@@ -28,6 +28,7 @@ class TaskProvider extends ChangeNotifier {
 
     _tasksSub?.cancel();
     _allTasks.clear();
+    _onlyMyTasks = false;
     _lastProjectIds = ProjectProvider().projects.map((p) => p.id).toSet();
 
     if (userId != null) {
@@ -52,6 +53,7 @@ class TaskProvider extends ChangeNotifier {
 
   TaskStatus? _selectedStatusFilter;
   TaskPriority? _selectedPriorityFilter;
+  bool _onlyMyTasks = false;
   String _searchQuery = '';
   DateTime _selectedCalendarDate = DateTime.now();
 
@@ -73,8 +75,20 @@ class TaskProvider extends ChangeNotifier {
 
   TaskStatus? get selectedStatusFilter => _selectedStatusFilter;
   TaskPriority? get selectedPriorityFilter => _selectedPriorityFilter;
+  bool get onlyMyTasks => _onlyMyTasks;
   String get searchQuery => _searchQuery;
   DateTime get selectedCalendarDate => _selectedCalendarDate;
+
+  int get myTaskCount {
+    final userId = AuthProvider().currentUser?.id;
+    if (userId == null) return 0;
+    return tasks.where((t) => t.assignedTo == userId).length;
+  }
+
+  void toggleOnlyMyTasks() {
+    _onlyMyTasks = !_onlyMyTasks;
+    notifyListeners();
+  }
 
   void setStatusFilter(TaskStatus? status) {
     _selectedStatusFilter = status;
@@ -98,8 +112,10 @@ class TaskProvider extends ChangeNotifier {
 
   List<TaskModel> get filteredTasks {
     final query = _searchQuery.trim().toLowerCase();
+    final userId = AuthProvider().currentUser?.id;
 
     return tasks.where((task) {
+      final matchMine = !_onlyMyTasks || (userId != null && task.assignedTo == userId);
       final matchStatus = _selectedStatusFilter == null || task.status == _selectedStatusFilter;
       final matchPriority = _selectedPriorityFilter == null || task.priority == _selectedPriorityFilter;
       final matchSearch = query.isEmpty ||
@@ -107,7 +123,7 @@ class TaskProvider extends ChangeNotifier {
           task.displayCode.toLowerCase().contains(query) ||
           task.description.toLowerCase().contains(query);
 
-      return matchStatus && matchPriority && matchSearch;
+      return matchMine && matchStatus && matchPriority && matchSearch;
     }).toList();
   }
 

@@ -47,7 +47,8 @@ class _TaskListViewState extends State<TaskListView> {
                       title: 'Chưa có công việc nào',
                       subtitle: (provider.searchQuery.isNotEmpty ||
                               provider.selectedPriorityFilter != null ||
-                              provider.selectedStatusFilter != null)
+                              provider.selectedStatusFilter != null ||
+                              provider.onlyMyTasks)
                           ? 'Không tìm thấy công việc phù hợp với bộ lọc'
                           : 'Bấm dấu + ở góc dưới để tạo công việc đầu tiên',
                     )
@@ -188,8 +189,19 @@ class _TaskListViewState extends State<TaskListView> {
           // Nút "Tất cả"
           _buildFilterChip(
             label: 'Tất cả (${provider.tasks.length})',
-            isSelected: provider.selectedStatusFilter == null,
-            onTap: () => provider.setStatusFilter(null),
+            isSelected: provider.selectedStatusFilter == null && !provider.onlyMyTasks,
+            onTap: () {
+              provider.setStatusFilter(null);
+              if (provider.onlyMyTasks) provider.toggleOnlyMyTasks();
+            },
+          ),
+          const SizedBox(width: 6),
+          // Nút lọc nhanh "Việc của tôi"
+          _buildFilterChip(
+            icon: const Icon(Icons.person_outline, size: 11, color: LinearTheme.accentLight),
+            label: 'Việc của tôi (${provider.myTaskCount})',
+            isSelected: provider.onlyMyTasks,
+            onTap: () => provider.toggleOnlyMyTasks(),
           ),
           const SizedBox(width: 6),
           // Các nút trạng thái (Backlog, Todo, InProgress, Done)
