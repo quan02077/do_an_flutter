@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:do_an_flutter/features/tasks/models/task_model.dart';
 
 class LinearTheme {
-  static const Color background = Color(0xFF08090A);
-  static const Color surface = Color(0xFF121316);
-  static const Color surfaceRaised = Color(0xFF18191D);
-  static const Color surfaceBorder = Color(0xFF26282E);
-  static const Color surfaceHighlight = Color(0xFF2E3138);
+  // Bảng màu Midnight Aurora dịu mắt, hiện đại
+  static const Color background = Color(0xFF0B0F1A);
+  static const Color surface = Color(0xFF131927);
+  static const Color surfaceRaised = Color(0xFF1A2234);
+  static const Color surfaceBorder = Color(0xFF28324A);
+  static const Color surfaceHighlight = Color(0xFF2E3A54);
 
-  static const Color textPrimary = Color(0xFFEDEDED);
-  static const Color textSecondary = Color(0xFF8A8F98);
-  static const Color textMuted = Color(0xFF5E626E);
+  static const Color textPrimary = Color(0xFFF1F5F9);
+  static const Color textSecondary = Color(0xFF94A3B8);
+  static const Color textMuted = Color(0xFF64748B);
 
-  static const Color accent = Color(0xFF5E6AD2);
-  static const Color accentLight = Color(0xFF717DE8);
+  static const Color accent = Color(0xFF6366F1);
+  static const Color accentLight = Color(0xFF818CF8);
 
   static const Color priorityUrgent = Color(0xFFEB5757);
   static const Color priorityHigh = Color(0xFFF2994A);
@@ -87,142 +88,39 @@ class LinearTheme {
     }
   }
 
+  /// Dùng các Icon mặc định có sẵn của Flutter cho Mức độ ưu tiên
   static Widget buildPriorityIcon(TaskPriority priority, {double size = 16}) {
+    final IconData icon;
     switch (priority) {
       case TaskPriority.urgent:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: priorityUrgent.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(4),
-          ),
-          child: Icon(Icons.error_outline_rounded, color: priorityUrgent, size: size * 0.85),
-        );
+        icon = Icons.error_outline_rounded;
       case TaskPriority.high:
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _buildBar(size * 0.4, priorityHigh),
-            const SizedBox(width: 2),
-            _buildBar(size * 0.7, priorityHigh),
-            const SizedBox(width: 2),
-            _buildBar(size, priorityHigh),
-          ],
-        );
+        icon = Icons.keyboard_double_arrow_up_rounded;
       case TaskPriority.medium:
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _buildBar(size * 0.4, priorityMedium),
-            const SizedBox(width: 2),
-            _buildBar(size * 0.7, priorityMedium),
-            const SizedBox(width: 2),
-            _buildBar(size, Colors.white24),
-          ],
-        );
+        icon = Icons.drag_handle_rounded;
       case TaskPriority.low:
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            _buildBar(size * 0.4, priorityLow),
-            const SizedBox(width: 2),
-            _buildBar(size * 0.7, Colors.white24),
-            const SizedBox(width: 2),
-            _buildBar(size, Colors.white24),
-          ],
-        );
+        icon = Icons.keyboard_arrow_down_rounded;
       case TaskPriority.none:
-        return Text(
-          '---',
-          style: TextStyle(
-            color: priorityNone,
-            fontSize: size * 0.7,
-            fontWeight: FontWeight.bold,
-          ),
-        );
+        icon = Icons.remove_rounded;
     }
+    return Icon(icon, color: getPriorityColor(priority), size: size);
   }
 
-  static Widget _buildBar(double height, Color color) {
-    return Container(
-      width: 2.5,
-      height: height,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(1),
-      ),
-    );
-  }
-
+  /// Dùng các Icon mặc định có sẵn của Flutter cho Trạng thái công việc
   static Widget buildStatusIcon(TaskStatus status, {double size = 16}) {
+    final IconData icon;
     switch (status) {
       case TaskStatus.backlog:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: statusBacklog,
-              width: 1.5,
-              strokeAlign: BorderSide.strokeAlignCenter,
-            ),
-          ),
-          child: Center(
-            child: Container(
-              width: size * 0.35,
-              height: size * 0.35,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: statusBacklog,
-              ),
-            ),
-          ),
-        );
+        icon = Icons.pending_outlined;
       case TaskStatus.todo:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.grey.shade400, width: 1.6),
-          ),
-        );
+        icon = Icons.radio_button_unchecked;
       case TaskStatus.inProgress:
-        return SizedBox(
-          width: size,
-          height: size,
-          child: CircularProgressIndicator(
-            value: 0.5,
-            strokeWidth: 2.2,
-            backgroundColor: statusInProgress.withValues(alpha: 0.2),
-            valueColor: const AlwaysStoppedAnimation<Color>(statusInProgress),
-          ),
-        );
+        icon = Icons.timelapse_rounded;
       case TaskStatus.done:
-        return Container(
-          width: size,
-          height: size,
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: statusDone,
-          ),
-          child: Icon(Icons.check, color: Colors.white, size: size * 0.75),
-        );
+        icon = Icons.check_circle_rounded;
       case TaskStatus.canceled:
-        return Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: statusCanceled, width: 1.5),
-          ),
-          child: Icon(Icons.close, color: statusCanceled, size: size * 0.7),
-        );
+        icon = Icons.cancel_outlined;
     }
+    return Icon(icon, color: getStatusColor(status), size: size);
   }
 }
