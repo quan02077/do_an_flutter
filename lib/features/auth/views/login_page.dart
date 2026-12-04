@@ -49,15 +49,9 @@ class _LoginPageState extends State<LoginPage> {
       }
     } on AuthException catch (e) {
       if (!mounted) return;
-      String message = e.message;
-      if (message.contains('Invalid login credentials')) {
-        message = 'Email hoặc mật khẩu không chính xác';
-      } else if (message.contains('Email not confirmed')) {
-        message = 'Vui lòng xác thực email trước khi đăng nhập';
-      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(message),
+          content: Text(AuthProvider().mapAuthError(e)),
           backgroundColor: Colors.redAccent,
         ),
       );

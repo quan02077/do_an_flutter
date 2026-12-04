@@ -57,7 +57,7 @@ class AuthService {
     }
   }
 
-  /// Gửi email đặt lại mật khẩu
+  /// Gửi email đặt lại mật khẩu (chứa mã OTP)
   Future<void> resetPassword(String email) async {
     try {
       await _supabase.auth.resetPasswordForEmail(email.trim());
@@ -65,6 +65,63 @@ class AuthService {
       debugPrint('Lỗi Backend khi reset mật khẩu: $e');
       rethrow;
     }
+  }
+
+  /// Xác thực mã OTP khôi phục và đặt mật khẩu mới, sau đó đăng xuất phiên tạm
+  Future<void> verifyOtpAndResetPassword({required String email, required String otp, required String newPassword,}) async {
+    try {
+      // Nếu chưa có phiên recovery (lần thử đầu), xác thực mã OTP trước
+      if (_supabase.auth.currentSession == null) {
+        final res = await _supabase.auth.verifyOTP(
+          email: email.trim(),
+          token: otp.trim(),
+          type: OtpType.recovery,
+        );
+        if (res.session == null) {
+          throw const AuthException('Mã OTP không hợp lệ hoặc đã hết hạn');
+        }
+      }
+
+      await _supabase.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+
+      // Đăng xuất phiên recovery để người dùng đăng nhập lại bằng mật khẩu mới
+      await _supabase.auth.signOut();
+    } catch (e) {
+      debugPrint('Lỗi Backend khi xác thực OTP đặt lại mật khẩu: $e');
+      rethrow;
+    }
+  }
+
+  /// Đổi mật khẩu trực tiếp khi người dùng đã đăng nhập
+  Future<void> updatePassword(String newPassword) async {
+    try {
+      await _supabase.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+    } catch (e) {
+      debugPrint('Lỗi Backend khi đổi mật khẩu: $e');
+      rethrow;
+    }
+  }
+
+  /// Chuyển thông báo lỗi AuthException sang tiếng Việt dễ hiểu
+  String mapAuthError(AuthException e) {
+    final msg = e.message;
+    if (msg.contains('Invalid login credentials')) {
+      return 'Email hoặc mật khẩu không chính xác';
+    }
+    if (msg.contains('Email not confirmed')) {
+      return 'Vui lòng xác thực email trước khi đăng nhập';
+    }
+    if (msg.contains('different from the old password')) {
+      return 'Mật khẩu mới phải khác mật khẩu cũ';
+    }
+    if (msg.contains('expired') || msg.contains('invalid')) {
+      return 'Mã OTP không đúng hoặc đã hết hạn';
+    }
+    return msg;
   }
 
   /// Lấy thông tin chi tiết người dùng từ bảng users

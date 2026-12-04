@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/theme/linear_theme.dart';
 import '../../auth/state/auth_provider.dart';
-import '../../auth/views/forgot_password_page.dart';
 import '../../auth/views/login_page.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -25,11 +25,28 @@ class ProfilePage extends StatelessWidget {
     }
   }
 
+  Future<void> _showChangePasswordDialog(BuildContext context) async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _ChangePasswordDialog(),
+    );
+
+    if (changed == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đổi mật khẩu thành công!'),
+          backgroundColor: Colors.green,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   void _confirmSignOut(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1E2025),
+        backgroundColor: LinearTheme.surfaceRaised,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: const Text('Xác nhận đăng xuất', style: TextStyle(color: Colors.white, fontSize: 16)),
         content: const Text(
@@ -175,14 +192,9 @@ class ProfilePage extends StatelessWidget {
               ),
               ListTile(
                 leading: const Icon(Icons.lock_reset_outlined, color: Colors.white70),
-                title: const Text('Đặt lại mật khẩu', style: TextStyle(color: Colors.white, fontSize: 14)),
+                title: const Text('Đổi mật khẩu', style: TextStyle(color: Colors.white, fontSize: 14)),
                 trailing: const Icon(Icons.chevron_right, color: Colors.white),
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => const ForgotPasswordPage()),
-                  );
-                },
+                onTap: () => _showChangePasswordDialog(context),
               ),
 
               const SizedBox(height: 20),
@@ -256,7 +268,7 @@ class _EditNameDialogState extends State<_EditNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFF1E2025),
+      backgroundColor: LinearTheme.surfaceRaised,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       title: const Text(
         'Đổi tên hiển thị',
@@ -272,6 +284,155 @@ class _EditNameDialogState extends State<_EditNameDialog> {
           fillColor: LinearTheme.surface,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isSaving ? null : () => Navigator.pop(context),
+          child: const Text('Huỷ', style: TextStyle(color: LinearTheme.textMuted)),
+        ),
+        ElevatedButton(
+          onPressed: _isSaving ? null : _save,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: LinearTheme.accent,
+            foregroundColor: Colors.white,
+          ),
+          child: _isSaving
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              : const Text('Lưu'),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog();
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
+  bool _isSaving = false;
+  bool _showNewPassword = false;
+  bool _showConfirmPassword = false;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final newPassword = _newPasswordController.text;
+    final confirmPassword = _confirmPasswordController.text;
+
+    if (newPassword.length < 6) {
+      setState(() => _errorText = 'Mật khẩu mới phải có ít nhất 6 ký tự');
+      return;
+    }
+    if (newPassword != confirmPassword) {
+      setState(() => _errorText = 'Mật khẩu nhập lại không khớp');
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+      _errorText = null;
+    });
+
+    try {
+      await AuthProvider().updatePassword(newPassword);
+      if (mounted) Navigator.pop(context, true);
+    } on AuthException catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+          _errorText = AuthProvider().mapAuthError(e);
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSaving = false;
+          _errorText = 'Lỗi đổi mật khẩu: $e';
+        });
+      }
+    }
+  }
+
+  Widget _buildPasswordField({
+    required TextEditingController controller,
+    required String labelText,
+    required bool visible,
+    required VoidCallback onToggle,
+  }) {
+    return TextField(
+      controller: controller,
+      obscureText: !visible,
+      style: const TextStyle(color: Colors.white, fontSize: 14),
+      decoration: InputDecoration(
+        labelText: labelText,
+        labelStyle: const TextStyle(color: LinearTheme.textSecondary, fontSize: 13),
+        filled: true,
+        fillColor: LinearTheme.surface,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        suffixIcon: IconButton(
+          onPressed: onToggle,
+          icon: Icon(
+            visible ? Icons.visibility : Icons.visibility_off,
+            color: LinearTheme.textSecondary,
+            size: 18,
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: LinearTheme.surfaceRaised,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      title: const Text(
+        'Đổi mật khẩu',
+        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildPasswordField(
+            controller: _newPasswordController,
+            labelText: 'Mật khẩu mới (tối thiểu 6 ký tự)',
+            visible: _showNewPassword,
+            onToggle: () => setState(() => _showNewPassword = !_showNewPassword),
+          ),
+          const SizedBox(height: 12),
+          _buildPasswordField(
+            controller: _confirmPasswordController,
+            labelText: 'Nhập lại mật khẩu mới',
+            visible: _showConfirmPassword,
+            onToggle: () => setState(() => _showConfirmPassword = !_showConfirmPassword),
+          ),
+          if (_errorText != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _errorText!,
+                style: const TextStyle(color: LinearTheme.priorityUrgent, fontSize: 12),
+              ),
+            ),
+          ],
+        ],
       ),
       actions: [
         TextButton(

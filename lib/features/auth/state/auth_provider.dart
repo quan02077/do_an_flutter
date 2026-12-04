@@ -19,6 +19,7 @@ class AuthProvider extends ChangeNotifier {
   UserModel? _userProfile;
   final List<UserModel> _teamMembers = [];
   bool _isLoading = false;
+  bool _isResettingPassword = false;
 
   User? get currentUser => _currentUser;
   UserModel? get userProfile => _userProfile;
@@ -58,6 +59,9 @@ class AuthProvider extends ChangeNotifier {
   void _listenToAuthChanges() {
     _authService.authStateChanges.listen(
       (data) async {
+        // Không chuyển màn hình chính trong lúc đang thực hiện luồng OTP đặt lại mật khẩu
+        if (_isResettingPassword) return;
+
         _currentUser = data.session?.user;
         if (_currentUser != null) {
           await loadUserProfile();
@@ -128,6 +132,46 @@ class AuthProvider extends ChangeNotifier {
   Future<void> resetPassword(String email) async {
     await _authService.resetPassword(email);
   }
+
+  /// Hoàn tất đặt lại mật khẩu bằng mã OTP từ email
+  Future<void> completePasswordReset({required String email, required String otp, required String newPassword,}) async {
+    _isResettingPassword = true;
+    try {
+      await _authService.verifyOtpAndResetPassword(
+        email: email,
+        otp: otp,
+        newPassword: newPassword,
+      );
+      _isResettingPassword = false;
+      _currentUser = null;
+      _userProfile = null;
+      notifyListeners();
+    } catch (_) {
+      if (_authService.currentUser == null) {
+        _isResettingPassword = false;
+      }
+      rethrow;
+    }
+  }
+
+  /// Dọn phiên khôi phục tạm nếu người dùng thoát giữa chừng
+  Future<void> cancelPasswordReset() async {
+    if (!_isResettingPassword) return;
+    try {
+      await _authService.signOut();
+    } catch (_) {}
+    _isResettingPassword = false;
+    _currentUser = null;
+    _userProfile = null;
+    notifyListeners();
+  }
+
+  /// Đổi mật khẩu trực tiếp khi đã đăng nhập
+  Future<void> updatePassword(String newPassword) async {
+    await _authService.updatePassword(newPassword);
+  }
+
+  String mapAuthError(AuthException e) => _authService.mapAuthError(e);
 
   /// Đổi tên hiển thị của tài khoản hiện tại
   Future<void> updateDisplayName(String newName) async {
