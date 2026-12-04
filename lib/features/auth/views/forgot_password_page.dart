@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../core/theme/linear_theme.dart';
 import '../state/auth_provider.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
@@ -101,19 +100,16 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     required IconData prefixIcon,
     Widget? suffixIcon,
   }) {
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: LinearTheme.surfaceBorder),
-    );
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(color: LinearTheme.textMuted),
-      prefixIcon: Icon(prefixIcon, color: LinearTheme.textSecondary),
+      hintStyle: const TextStyle(color: Colors.grey),
+      prefixIcon: Icon(prefixIcon),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: LinearTheme.surface,
-      border: border,
-      enabledBorder: border,
+      fillColor: const Color(0xFF222222),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
     );
   }
 
@@ -133,10 +129,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         prefixIcon: prefixIcon,
         suffixIcon: IconButton(
           onPressed: onToggle,
-          icon: Icon(
-            visible ? Icons.visibility : Icons.visibility_off,
-            color: LinearTheme.textSecondary,
-          ),
+          icon: Icon(visible ? Icons.visibility : Icons.visibility_off),
         ),
       ),
     );
@@ -149,18 +142,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       child: ElevatedButton(
         onPressed: _isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: LinearTheme.accent,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: LinearTheme.accent.withValues(alpha: 0.5),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.black,
+          disabledBackgroundColor: Colors.white54,
         ),
         child: _isLoading
             ? const SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
               )
-            : Text(label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            : Text(label, style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
     );
   }
@@ -216,11 +208,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         children: [
           TextButton(
             onPressed: _isLoading ? null : _changeEmail,
-            child: const Text('Đổi email khác', style: TextStyle(color: LinearTheme.textSecondary)),
+            child: const Text('Đổi email khác', style: TextStyle(color: Colors.grey)),
           ),
           TextButton(
             onPressed: _isLoading ? null : _sendOtp,
-            child: const Text('Gửi lại mã OTP', style: TextStyle(color: LinearTheme.accentLight)),
+            child: const Text('Gửi lại mã OTP', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -240,10 +232,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: LinearTheme.background,
+      backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: LinearTheme.background,
-        elevation: 0,
+        backgroundColor: Colors.black,
         foregroundColor: Colors.white,
       ),
       body: SingleChildScrollView(
@@ -261,7 +252,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               _otpSent
                   ? 'Nhập mã OTP vừa gửi tới ${_emailController.text.trim()} và mật khẩu mới'
                   : 'Nhập email để nhận mã OTP đặt lại mật khẩu',
-              style: const TextStyle(color: LinearTheme.textSecondary),
+              style: const TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 28),
             if (!_otpSent) ..._buildEmailStep() else ..._buildResetStep(),

@@ -2,19 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:do_an_flutter/features/tasks/models/task_model.dart';
 
 class LinearTheme {
-  // Bảng màu Midnight Aurora dịu mắt, hiện đại
-  static const Color background = Color(0xFF0B0F1A);
-  static const Color surface = Color(0xFF131927);
-  static const Color surfaceRaised = Color(0xFF1A2234);
-  static const Color surfaceBorder = Color(0xFF28324A);
-  static const Color surfaceHighlight = Color(0xFF2E3A54);
+  static const Color background = Color(0xFF08090A);
+  static const Color surface = Color(0xFF121316);
+  static const Color surfaceRaised = Color(0xFF18191D);
+  static const Color surfaceBorder = Color(0xFF26282E);
+  static const Color surfaceHighlight = Color(0xFF2E3138);
 
-  static const Color textPrimary = Color(0xFFF1F5F9);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
+  static const Color textPrimary = Color(0xFFEDEDED);
+  static const Color textSecondary = Color(0xFF8A8F98);
+  static const Color textMuted = Color(0xFF5E626E);
 
-  static const Color accent = Color(0xFF6366F1);
-  static const Color accentLight = Color(0xFF818CF8);
+  static const Color accent = Color(0xFF5E6AD2);
+  static const Color accentLight = Color(0xFF717DE8);
 
   static const Color priorityUrgent = Color(0xFFEB5757);
   static const Color priorityHigh = Color(0xFFF2994A);

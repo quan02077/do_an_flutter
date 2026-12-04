@@ -26,7 +26,7 @@ class FloatingToolbar extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: LinearTheme.surfaceRaised,
+                color: const Color(0xFF16171B),
                 borderRadius: BorderRadius.circular(30),
                 border: Border.all(color: LinearTheme.surfaceBorder, width: 0.8),
               ),
@@ -47,15 +47,15 @@ class FloatingToolbar extends StatelessWidget {
                   ),
                   _buildNavButton(
                     index: 1,
-                    icon: Icons.assignment_outlined,
+                    icon: Icons.insights_rounded,
                   ),
                   _buildNavButton(
                     index: 2,
-                    icon: Icons.folder_outlined,
+                    icon: Icons.assignment_outlined,
                   ),
                   _buildNavButton(
                     index: 3,
-                    icon: Icons.insights_rounded,
+                    icon: Icons.folder_outlined,
                   ),
                   _buildNavButton(
                     index: 4,
@@ -68,7 +68,7 @@ class FloatingToolbar extends StatelessWidget {
             // Nút tròn tạo nhanh theo tab đang đứng
             GestureDetector(
               onTap: () {
-                if (currentIndex == 2) {
+                if (currentIndex == 3) {
                   ProjectFormSheet.show(context);
                 } else {
                   TaskDetailBottomSheet.show(context);

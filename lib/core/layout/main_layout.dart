@@ -16,21 +16,21 @@ class MainLayout extends StatefulWidget {
 }
 
 class _MainLayoutState extends State<MainLayout> {
-  int currentIndex = 1; // Mặc định mở tab Công việc
+  int currentIndex = 1; // Mặc định mở tab Thống kê (Dashboard)
 
   static const List<Widget> _pages = [
     InboxPage(),
+    DashboardView(),
     TaskMainPage(),
     ProjectsPage(),
-    DashboardView(),
     SettingsPage(),
   ];
 
   static const List<String> _titles = [
     'Thông báo',
+    'Thống kê',
     'Công việc',
     'Dự án',
-    'Thống kê',
     'Cài đặt',
   ];
 
