@@ -6,13 +6,13 @@ import '../../../core/theme/linear_theme.dart';
 
 class TaskItemTile extends StatelessWidget {
   final TaskModel task;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final ValueChanged<TaskStatus>? onStatusChanged;
 
   const TaskItemTile({
     super.key,
     required this.task,
-    required this.onTap,
+    this.onTap,
     this.onStatusChanged,
   });
 

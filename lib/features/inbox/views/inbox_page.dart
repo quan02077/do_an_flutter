@@ -145,15 +145,6 @@ class _InboxPageState extends State<InboxPage> {
                                 isSelected: _onlyUnread,
                                 onTap: () => setState(() => _onlyUnread = true),
                               ),
-                              const Spacer(),
-                              if (unreadTotal > 0)
-                                TextButton(
-                                  onPressed: () => notifyProvider.markAllAsRead(),
-                                  child: const Text(
-                                    'Đọc hết',
-                                    style: TextStyle(color: LinearTheme.accentLight, fontSize: 12),
-                                  ),
-                                ),
                             ],
                           ),
                         ),
@@ -201,8 +192,7 @@ class _InboxPageState extends State<InboxPage> {
                                   itemCount: notifications.length,
                                   separatorBuilder: (_, __) => const Divider(
                                     color: LinearTheme.surfaceBorder,
-                                    height: 1,
-                                    indent: 64,
+                                    height: 5,
                                   ),
                                   itemBuilder: (context, index) {
                                     final item = notifications[index];
@@ -287,11 +277,7 @@ class _InboxPageState extends State<InboxPage> {
   }
 
   /// Nút chọn lọc thông báo đơn giản
-  Widget _buildFilterTab({
-    required String label,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
+  Widget _buildFilterTab({required String label, required bool isSelected, required VoidCallback onTap,}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../core/services/supabase_service.dart';
 import '../../../core/theme/linear_theme.dart';
 import '../../auth/services/auth_service.dart';
 import '../../auth/state/auth_provider.dart';
 import '../models/project_model.dart';
+import '../services/project_service.dart';
 
 class ProjectActivityTab extends StatefulWidget {
   final ProjectModel project;
@@ -17,6 +17,7 @@ class ProjectActivityTab extends StatefulWidget {
 
 class _ProjectActivityTabState extends State<ProjectActivityTab> {
   final TextEditingController _commentController = TextEditingController();
+  final ProjectService _projectService = ProjectService();
   bool _isSending = false;
 
   @override
@@ -34,15 +35,12 @@ class _ProjectActivityTabState extends State<ProjectActivityTab> {
 
     try {
       final user = AuthService().currentUser;
-      final userName = AuthProvider().displayName;
-
-      await SupabaseService.client.from('comments').insert({
-        'project_id': widget.project.id,
-        if (user != null) 'user_id': user.id,
-        'user_name': userName,
-        'content': text,
-        'created_at': DateTime.now().toIso8601String(),
-      });
+      await _projectService.addComment(
+        projectId: widget.project.id,
+        userId: user?.id,
+        userName: AuthProvider().displayName,
+        content: text,
+      );
 
       _commentController.clear();
     } catch (e) {
@@ -67,11 +65,7 @@ class _ProjectActivityTabState extends State<ProjectActivityTab> {
         // Danh sách bình luận & hoạt động Realtime từ Supabase
         Expanded(
           child: StreamBuilder<List<Map<String, dynamic>>>(
-            stream: SupabaseService.client
-                .from('comments')
-                .stream(primaryKey: ['id'])
-                .eq('project_id', widget.project.id)
-                .order('created_at', ascending: false),
+            stream: _projectService.getCommentsStream(widget.project.id),
             builder: (context, snapshot) {
               final comments = snapshot.data ?? [];
 

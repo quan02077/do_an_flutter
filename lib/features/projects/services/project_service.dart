@@ -101,4 +101,34 @@ class ProjectService {
       rethrow;
     }
   }
+
+  /// Lắng nghe bình luận Realtime theo project_id
+  Stream<List<Map<String, dynamic>>> getCommentsStream(String projectId) {
+    return _supabase
+        .from('comments')
+        .stream(primaryKey: ['id'])
+        .eq('project_id', projectId)
+        .order('created_at', ascending: false);
+  }
+
+  /// Gửi bình luận mới vào dự án
+  Future<void> addComment({
+    required String projectId,
+    String? userId,
+    required String userName,
+    required String content,
+  }) async {
+    try {
+      await _supabase.from('comments').insert({
+        'project_id': projectId,
+        if (userId != null) 'user_id': userId,
+        'user_name': userName,
+        'content': content,
+        'created_at': DateTime.now().toIso8601String(),
+      });
+    } catch (e) {
+      debugPrint('Lỗi gửi comment: $e');
+      rethrow;
+    }
+  }
 }

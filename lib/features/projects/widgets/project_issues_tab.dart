@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/linear_theme.dart';
+import '../../auth/state/auth_provider.dart';
 import '../../tasks/models/task_model.dart';
 import '../../tasks/state/task_provider.dart';
 import '../../tasks/views/task_detail_bottom_sheet.dart';
@@ -44,12 +45,15 @@ class ProjectIssuesTab extends StatelessWidget {
           itemCount: tasks.length,
           itemBuilder: (context, index) {
             final task = tasks[index];
+            final currentUserId = AuthProvider().currentUser?.id;
+            final isMyTask = currentUserId != null &&
+                (task.assignedTo == currentUserId ||
+                    (task.assignedTo == null && task.assignee == AuthProvider().displayName));
+
             return TaskItemTile(
               task: task,
-              onTap: () => TaskDetailBottomSheet.show(context, task: task),
-              onStatusChanged: (newStatus) {
-                provider.moveTask(task.id, newStatus);
-              },
+              onTap: isMyTask ? () => TaskDetailBottomSheet.show(context, task: task) : null,
+              onStatusChanged: isMyTask ? (newStatus) => provider.moveTask(task.id, newStatus) : null,
             );
           },
         );
