@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../auth/state/auth_provider.dart';
+import '../../inbox/services/notify_service.dart';
+import '../../inbox/state/notify_provider.dart';
 import '../../projects/state/project_provider.dart';
 import '../models/task_model.dart';
 import '../services/task_service.dart';
@@ -11,6 +14,8 @@ class TaskProvider extends ChangeNotifier {
 
   final TaskService _taskService = TaskService();
   StreamSubscription<List<TaskModel>>? _tasksSub;
+  Timer? _deadlineCheckTimer;
+  final Set<String> _notifiedDeadlineKeys = {};
   String? _lastUserId;
   Set<String> _lastProjectIds = {};
 
@@ -27,6 +32,8 @@ class TaskProvider extends ChangeNotifier {
     _lastUserId = userId;
 
     _tasksSub?.cancel();
+    _deadlineCheckTimer?.cancel();
+    _notifiedDeadlineKeys.clear();
     _allTasks.clear();
     _onlyMyTasks = false;
     _lastProjectIds = ProjectProvider().projects.map((p) => p.id).toSet();
@@ -147,11 +154,68 @@ class TaskProvider extends ChangeNotifier {
         _allTasks.clear();
         _allTasks.addAll(taskList);
         notifyListeners();
+        _scheduleDeadlineCheck();
       },
       onError: (err) {
         debugPrint('Lỗi Realtime Stream: $err');
       },
     );
+  }
+
+  void _scheduleDeadlineCheck() {
+    _deadlineCheckTimer?.cancel();
+    _deadlineCheckTimer = Timer(const Duration(seconds: 2), _checkDeadlineNotifications);
+  }
+
+  /// Tự động gửi thông báo vào Inbox nếu có công việc sắp đến hạn hoặc quá hạn
+  Future<void> _checkDeadlineNotifications() async {
+    final userId = AuthProvider().currentUser?.id;
+    if (userId == null) return;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final dateTag = DateFormat('yyyy-MM-dd').format(today);
+    final existingNotifications = NotifyProvider().notifications;
+
+    for (final task in tasks) {
+      if (task.assignedTo != userId) continue;
+      if (task.dueDate == null) continue;
+      if (task.status == TaskStatus.done || task.status == TaskStatus.canceled) continue;
+      if (task.id.startsWith('temp-')) continue;
+
+      final due = task.dueDate!;
+      final dueDay = DateTime(due.year, due.month, due.day);
+      final diffDays = dueDay.difference(today).inDays;
+      if (diffDays > 1) continue;
+
+      final isOverdue = diffDays < 0;
+      final dedupKey = '${task.id}_${isOverdue ? 'overdue' : 'soon'}_$dateTag';
+      if (_notifiedDeadlineKeys.contains(dedupKey)) continue;
+
+      final title = isOverdue ? 'Công việc đã quá hạn' : 'Công việc sắp đến hạn';
+      final dueText = DateFormat('dd/MM').format(due);
+      final body = isOverdue
+          ? '${task.displayCode} "${task.title}" đã quá hạn ($dueText).'
+          : '${task.displayCode} "${task.title}" sẽ đến hạn ${diffDays == 0 ? 'hôm nay' : 'ngày mai'} ($dueText).';
+
+      final alreadySentToday = existingNotifications.any(
+        (n) =>
+            n.title == title &&
+            n.body.contains(task.displayCode) &&
+            n.createdAt.year == today.year &&
+            n.createdAt.month == today.month &&
+            n.createdAt.day == today.day,
+      );
+
+      _notifiedDeadlineKeys.add(dedupKey);
+      if (alreadySentToday) continue;
+
+      await NotifyService().createNotification(
+        title: title,
+        body: body,
+        userId: userId,
+      );
+    }
   }
 
   /// Thêm công việc (Cập nhật tức thì + nhận UUID thật từ Supabase)
@@ -165,6 +229,7 @@ class TaskProvider extends ChangeNotifier {
         _allTasks[idx] = created;
         notifyListeners();
       }
+      _scheduleDeadlineCheck();
     } catch (e) {
       _allTasks.removeWhere((t) => t.id == task.id);
       notifyListeners();
@@ -180,6 +245,7 @@ class TaskProvider extends ChangeNotifier {
       notifyListeners();
     }
     await _taskService.updateTask(updatedTask);
+    _scheduleDeadlineCheck();
   }
 
   /// Kéo thả đổi trạng thái công việc (Cập nhật tức thì)

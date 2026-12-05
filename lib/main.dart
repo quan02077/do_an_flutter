@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/services/local_notify_service.dart';
 import 'core/services/supabase_service.dart';
 import 'core/theme/linear_theme.dart';
 import 'core/theme/app_theme.dart';
@@ -11,6 +12,7 @@ void main() async {
 
   // Khởi tạo kết nối Supabase tập trung
   await SupabaseService.initialize();
+  await LocalNotifyService().initialize();
 
   runApp(const LinearApp());
 }

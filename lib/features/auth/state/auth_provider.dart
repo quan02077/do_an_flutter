@@ -59,7 +59,6 @@ class AuthProvider extends ChangeNotifier {
   void _listenToAuthChanges() {
     _authService.authStateChanges.listen(
       (data) async {
-        // Không chuyển màn hình chính trong lúc đang thực hiện luồng OTP đặt lại mật khẩu
         if (_isResettingPassword) return;
 
         _currentUser = data.session?.user;

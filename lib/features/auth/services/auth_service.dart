@@ -70,7 +70,6 @@ class AuthService {
   /// Xác thực mã OTP khôi phục và đặt mật khẩu mới, sau đó đăng xuất phiên tạm
   Future<void> verifyOtpAndResetPassword({required String email, required String otp, required String newPassword,}) async {
     try {
-      // Nếu chưa có phiên recovery (lần thử đầu), xác thực mã OTP trước
       if (_supabase.auth.currentSession == null) {
         final res = await _supabase.auth.verifyOTP(
           email: email.trim(),
@@ -86,7 +85,6 @@ class AuthService {
         UserAttributes(password: newPassword),
       );
 
-      // Đăng xuất phiên recovery để người dùng đăng nhập lại bằng mật khẩu mới
       await _supabase.auth.signOut();
     } catch (e) {
       debugPrint('Lỗi Backend khi xác thực OTP đặt lại mật khẩu: $e');
@@ -160,7 +158,7 @@ class AuthService {
     }
   }
 
-  /// Cập nhật tên hiển thị lên cả Auth metadata và bảng public.users
+  /// Cập nhật tên hiển thị
   Future<void> updateDisplayName(String userId, String newName) async {
     final trimmed = newName.trim();
     try {

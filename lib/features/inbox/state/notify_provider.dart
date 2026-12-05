@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../../../core/services/local_notify_service.dart';
 import '../../auth/state/auth_provider.dart';
 import '../models/notify_model.dart';
 import '../services/notify_service.dart';
@@ -10,6 +11,8 @@ class NotifyProvider extends ChangeNotifier {
 
   final NotifyService _notifyService = NotifyService();
   StreamSubscription<List<NotifyModel>>? _notifySub;
+  final Set<String> _seenNotificationIds = {};
+  bool _hasLoadedInitial = false;
   String? _lastUserId;
 
   NotifyProvider._internal() {
@@ -23,6 +26,8 @@ class NotifyProvider extends ChangeNotifier {
     _lastUserId = userId;
 
     _notifySub?.cancel();
+    _seenNotificationIds.clear();
+    _hasLoadedInitial = false;
     _allNotifications.clear();
 
     if (userId != null) {
@@ -51,6 +56,9 @@ class NotifyProvider extends ChangeNotifier {
 
   void setNotificationEnabled(bool value) {
     _isNotificationEnabled = value;
+    if (value) {
+      LocalNotifyService().requestPermission();
+    }
     notifyListeners();
   }
 
@@ -58,6 +66,23 @@ class NotifyProvider extends ChangeNotifier {
     _notifySub?.cancel();
     _notifySub = _notifyService.getNotificationsStream().listen(
       (notificationList) {
+        if (!_hasLoadedInitial) {
+          // Lần tải đầu tiên: ghi nhận ID cũ để không bắn lặp lại thông báo đã có
+          _seenNotificationIds.addAll(notificationList.map((n) => n.id));
+          _hasLoadedInitial = true;
+        } else {
+          for (final item in notificationList) {
+            if (_seenNotificationIds.add(item.id) && _isNotificationEnabled && !item.isRead) {
+              LocalNotifyService().showNotification(
+                id: item.id.hashCode,
+                title: item.title,
+                body: item.body,
+                payload: 'inbox:${item.id}',
+              );
+            }
+          }
+        }
+
         _allNotifications.clear();
         _allNotifications.addAll(notificationList);
         notifyListeners();
