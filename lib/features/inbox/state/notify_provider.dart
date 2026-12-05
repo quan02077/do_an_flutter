@@ -67,7 +67,6 @@ class NotifyProvider extends ChangeNotifier {
     _notifySub = _notifyService.getNotificationsStream().listen(
       (notificationList) {
         if (!_hasLoadedInitial) {
-          // Lần tải đầu tiên: ghi nhận ID cũ để không bắn lặp lại thông báo đã có
           _seenNotificationIds.addAll(notificationList.map((n) => n.id));
           _hasLoadedInitial = true;
         } else {
