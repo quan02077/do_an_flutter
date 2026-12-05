@@ -19,7 +19,6 @@ class ProjectProvider extends ChangeNotifier {
 
   ProjectProvider._internal() {
     _syncWithAuth();
-    // Khi đổi tài khoản đăng nhập thì tự động kết nối lại Stream với token mới
     AuthProvider().addListener(_syncWithAuth);
   }
 
@@ -60,7 +59,7 @@ class ProjectProvider extends ChangeNotifier {
 
   String get searchQuery => _searchQuery;
 
-  /// Tìm tên dự án theo ID (dùng cho thẻ Task khi stream chỉ trả về project_id)
+  /// Tìm tên dự án theo ID
   String getProjectName(String? projectId) {
     if (projectId == null || projectId.isEmpty) return '';
     final found = _allProjects.where((p) => p.id == projectId).firstOrNull;
@@ -158,7 +157,7 @@ class ProjectProvider extends ChangeNotifier {
           AuthProvider().loadTeamMembers();
         }
 
-        // Nếu vừa được mời vào 1 dự án mới (khi bật RLS) -> tải lại stream projects
+        // Nếu vừa được mời vào 1 dự án mới
         if (hasNewInvitedProject) {
           _listenToProjectsRealtime();
         }

@@ -2,7 +2,7 @@ class ProjectMemberModel {
   final String id;
   final String projectId;
   final String userId;
-  final String role; // 'leader' hoặc 'member'
+  final String role;
   final DateTime joinedAt;
 
   ProjectMemberModel({

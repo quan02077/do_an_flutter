@@ -54,11 +54,7 @@ class ProjectService {
   }
 
   /// Thêm một thành viên vào dự án (lưu vào bảng project_members)
-  Future<void> addMember({
-    required String projectId,
-    required String userId,
-    String role = 'member',
-  }) async {
+  Future<void> addMember({required String projectId, required String userId, String role = 'member',}) async {
     try {
       await _supabase.from('project_members').upsert(
         {
@@ -75,10 +71,7 @@ class ProjectService {
   }
 
   /// Xoá thành viên khỏi dự án
-  Future<void> removeMember({
-    required String projectId,
-    required String userId,
-  }) async {
+  Future<void> removeMember({required String projectId, required String userId,}) async {
     try {
       await _supabase
           .from('project_members')
