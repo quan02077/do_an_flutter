@@ -18,5 +18,10 @@ class AppTheme {
       backgroundColor: background,
       foregroundColor: Colors.white,
     ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: Color(0xFF1E2025),
+      contentTextStyle: TextStyle(color: Colors.white, fontSize: 13.5),
+      behavior: SnackBarBehavior.floating,
+    ),
   );
 }

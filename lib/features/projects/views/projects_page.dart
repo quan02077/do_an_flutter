@@ -125,7 +125,7 @@ class _ProjectsPageState extends State<ProjectsPage> {
                             },
                           );
 
-                          // Chỉ Trưởng nhóm mới được vuốt sang trái để xoá dự án (khớp RLS Supabase)
+                          // Chỉ Trưởng nhóm mới được vuốt sang trái để xoá dự án
                           if (!isOwner) return card;
 
                           return Dismissible(

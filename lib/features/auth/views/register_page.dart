@@ -16,6 +16,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final confirmController = TextEditingController();
 
   bool _isLoading = false;
+  bool hienMatKhau = false;
 
   Future<void> dangKy() async {
     final name = nameController.text.trim();
@@ -97,18 +98,45 @@ class _RegisterPageState extends State<RegisterPage> {
     super.dispose();
   }
 
-  Widget oNhap(String ten, TextEditingController controller,
-      {Key? fieldKey, bool matKhau = false}) {
+  Widget oNhap(String ten, TextEditingController controller) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextField(
-        key: fieldKey,
         controller: controller,
-        obscureText: matKhau,
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: ten,
           hintStyle: const TextStyle(color: Colors.grey),
+          filled: true,
+          fillColor: const Color(0xFF222222),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget oNhapMK(String ten, TextEditingController controller) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextField(
+        controller: controller,
+        obscureText: !hienMatKhau,
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          hintText: ten,
+          hintStyle: const TextStyle(color: Colors.grey),
+          suffixIcon: IconButton(
+            onPressed: () {
+              setState(() {
+                hienMatKhau = !hienMatKhau;
+              });
+            },
+            icon: Icon(
+              hienMatKhau ? Icons.visibility : Icons.visibility_off,
+            ),
+          ),
           filled: true,
           fillColor: const Color(0xFF222222),
           border: OutlineInputBorder(
@@ -152,12 +180,10 @@ class _RegisterPageState extends State<RegisterPage> {
 
             const SizedBox(height: 35),
 
-            oNhap('Họ và tên', nameController, fieldKey: const Key('regName')),
-            oNhap('Email', emailController, fieldKey: const Key('regEmail')),
-            oNhap('Mật khẩu', passwordController,
-                fieldKey: const Key('regPassword'), matKhau: true),
-            oNhap('Xác nhận mật khẩu', confirmController,
-                fieldKey: const Key('regConfirm'), matKhau: true),
+            oNhap('Họ và tên', nameController),
+            oNhap('Email', emailController),
+            oNhapMK('Mật khẩu', passwordController),
+            oNhapMK('Xác nhận mật khẩu', confirmController),
 
             const SizedBox(height: 15),
 
@@ -190,16 +216,23 @@ class _RegisterPageState extends State<RegisterPage> {
 
             const SizedBox(height: 15),
 
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text(
-                  'Đã có tài khoản? Đăng nhập',
-                  style: TextStyle(color: Colors.white70),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  'Đã có tài khoản?',
+                  style: TextStyle(color: Colors.grey),
                 ),
-              ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    'Đăng nhập',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
